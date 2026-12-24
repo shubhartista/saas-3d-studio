@@ -1,0 +1,57 @@
+[
+  {
+    "name": "hook.in",
+    "t": 0.05,
+    "type": "whoosh"
+  },
+  {
+    "name": "caption.hook",
+    "t": 0.18,
+    "type": "pop"
+  },
+  {
+    "name": "stack.explode",
+    "t": 2.8,
+    "type": "whoosh"
+  },
+  {
+    "name": "layer.pop.1",
+    "t": 2.96,
+    "type": "pop"
+  },
+  {
+    "name": "layer.pop.2",
+    "t": 3.1199999999999997,
+    "type": "pop"
+  },
+  {
+    "name": "layer.pop.3",
+    "t": 3.28,
+    "type": "pop"
+  },
+  {
+    "name": "ui.focus",
+    "t": 6.2,
+    "type": "whoosh"
+  },
+  {
+    "name": "cursor.click",
+    "t": 7.75,
+    "type": "click"
+  },
+  {
+    "name": "riser.reveal",
+    "t": 7.9,
+    "type": "riser"
+  },
+  {
+    "name": "drop.assemble",
+    "t": 9.8,
+    "type": "impact"
+  },
+  {
+    "name": "endcard.lock",
+    "t": 12.319999999999999,
+    "type": "impact"
+  }
+]

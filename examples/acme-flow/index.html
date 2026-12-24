@@ -3,68 +3,141 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SaaS 3D Studio — Hybrid 3D + Crisp UI Stage</title>
+<title>Acme Flow — 3D + Crisp UI SaaS Showcase</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%;
     overflow: hidden;
     background: #07090f;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    font-family: "Segoe UI", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
     display: flex; align-items: center; justify-content: center;
   }
-  canvas#c { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+  #stage {
+    position: relative;
+    width: 100vw; height: 100vh;
+    overflow: hidden;
+    background: #07090f;
+  }
+  canvas#c {
+    display: block;
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  /* Ambient radial glow behind the 3D hero stack */
+  #glow {
+    position: fixed; left: 50%; top: 53%;
+    width: 82vw; height: 82vw;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 107, 53, 0.32) 0%, rgba(56, 189, 248, 0.12) 32%, transparent 66%);
+    mix-blend-mode: screen;
+    opacity: 0.95;
+  }
   #hud {
     position: fixed; inset: 0; pointer-events: none;
     overflow: hidden;
   }
-  /* Crisp 2D kinetic caption overlay (never blurred by WebGL scaling) */
+  /* Crisp 2D kinetic caption overlay */
   #caption {
-    position: absolute; left: 50%; top: 8%;
+    position: absolute; left: 50%; top: 6.5%;
     transform: translateX(-50%);
     text-align: center;
     color: #f8fafc;
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    font-size: clamp(28px, 4.2vw, 68px);
-    line-height: 1.06;
-    max-width: 78%;
-    text-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-    opacity: 0;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    font-size: clamp(32px, 3.6vw, 66px);
+    line-height: 1.08;
+    max-width: 82%;
+    text-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+    opacity: 1;
+    white-space: nowrap;
   }
   #caption .accent { color: #ff6b35; }
+  #caption .accent-green { color: #4ade80; }
+  #caption .w { display: inline-block; margin: 0 0.14em; will-change: transform, opacity, filter; }
+
+  /* Subtle scene pill top-left */
+  #badge {
+    position: absolute; left: 4.5%; bottom: 5.5%;
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    backdrop-filter: blur(10px);
+    color: rgba(248, 250, 252, 0.9);
+    font-size: clamp(14px, 1.05vw, 20px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  #badge .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #ff6b35;
+    box-shadow: 0 0 14px rgba(255, 107, 53, 0.85);
+  }
+
+  /* Projected crisp vector cursor (4-5% of frame width) */
+  #cursor {
+    position: fixed;
+    left: 0; top: 0;
+    width: 52px; height: 52px;
+    pointer-events: none;
+    transform-origin: 8px 6px;
+    filter: drop-shadow(0 10px 22px rgba(0,0,0,0.55));
+    opacity: 0;
+    z-index: 20;
+  }
+
+  /* Dead-center End Card (zero drift, >= 2s hold) */
   #endcard {
     position: absolute; inset: 0;
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
-    gap: 20px;
+    gap: 22px;
     opacity: 0;
+    background: radial-gradient(circle at 50% 48%, rgba(255, 107, 53, 0.16) 0%, rgba(7, 9, 15, 0.96) 62%);
+  }
+  #endcard .mark-row {
+    display: flex; align-items: center; gap: 22px;
+  }
+  #endcard .mark {
+    width: clamp(64px, 5.2vw, 96px);
+    height: clamp(64px, 5.2vw, 96px);
+    border-radius: 26px;
+    background: linear-gradient(135deg, #ff8152 0%, #ff5a1f 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 24px 70px rgba(255, 107, 53, 0.42);
   }
   #endcard .brand {
-    font-size: clamp(44px, 6.2vw, 108px);
-    font-weight: 700;
-    letter-spacing: -0.04em;
+    font-size: clamp(48px, 5.8vw, 106px);
+    font-weight: 800;
+    letter-spacing: -0.045em;
     color: #ffffff;
   }
   #endcard .tagline {
-    font-size: clamp(20px, 2.2vw, 36px);
-    color: rgba(248, 250, 252, 0.78);
-    letter-spacing: -0.01em;
+    font-size: clamp(22px, 2.0vw, 38px);
+    color: rgba(248, 250, 252, 0.8);
+    letter-spacing: -0.015em;
+    font-weight: 500;
   }
   #endcard .cta {
-    margin-top: 8px;
-    padding: 16px 38px;
+    margin-top: 12px;
+    padding: 18px 44px;
     border-radius: 999px;
-    font-size: clamp(18px, 1.8vw, 30px);
-    font-weight: 600;
+    font-size: clamp(20px, 1.65vw, 31px);
+    font-weight: 700;
     color: #07090f;
     background: #ff6b35;
-    box-shadow: 0 18px 48px rgba(255, 107, 53, 0.35);
+    box-shadow: 0 20px 60px rgba(255, 107, 53, 0.42);
+    letter-spacing: -0.01em;
   }
-  /* Subtle film grain + edge vignette (layer 5 of the 5-layer stack) */
+
+  /* Edge vignette (layer 5) */
   #vignette {
     position: fixed; inset: 0; pointer-events: none;
-    background: radial-gradient(circle at 50% 48%, transparent 55%, rgba(0,0,0,0.48) 100%);
+    background: radial-gradient(circle at 50% 48%, transparent 56%, rgba(0, 0, 0, 0.56) 100%);
+    z-index: 15;
   }
 </style>
 <script type="importmap">
@@ -77,11 +150,26 @@
 </script>
 </head>
 <body>
-<canvas id="c"></canvas>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="glow"></div>
+</div>
 <div id="hud">
   <div id="caption"></div>
+  <div id="badge"><span class="dot" id="badgeDot"></span><span id="badgeText">LIVE PIPELINE</span></div>
+  <svg id="cursor" viewBox="0 0 36 36" fill="none">
+    <path d="M6 4L28.5 16.5L18.2 19.6L14.2 30L6 4Z" fill="#FFFFFF" stroke="#07090F" stroke-width="2.4" stroke-linejoin="round"/>
+  </svg>
   <div id="endcard">
-    <div class="brand" id="brandName"></div>
+    <div class="mark-row">
+      <div class="mark">
+        <svg width="54%" height="54%" viewBox="0 0 40 40" fill="none">
+          <path d="M7 27L16 11L23 22L28 15L34 27H7Z" fill="#07090F"/>
+          <circle cx="29" cy="10" r="3.5" fill="#07090F"/>
+        </svg>
+      </div>
+      <div class="brand" id="brandName"></div>
+    </div>
     <div class="tagline" id="brandTagline"></div>
     <div class="cta" id="brandCta"></div>
   </div>
@@ -98,48 +186,42 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 const CONFIG = {
   brand: "Acme Flow",
   tagline: "Ship 3x faster with zero busywork.",
-  hook: "Stop losing hours to <span class=\"accent\">manual</span> work.",
-  feature1: "One workspace. <span class=\"accent\">Every</span> signal live.",
-  feature2: "Built for teams that <span class=\"accent\">ship</span>.",
+  hookWords: ["Stop", "losing", "hours", "to", "<span class=\"accent\">manual</span>", "releases."],
+  feat1Words: ["Every", "pipeline", "signal,", "<span class=\"accent\">live</span>", "in", "3D."],
+  feat2Words: ["One", "click.", "<span class=\"accent-green\">Zero</span>", "downtime."],
   cta: "Start free — acmeflow.app",
   bgHex: 0x07090f,
   accentHex: "#ff6b35",
-  accentInt: 0xff6b35,
-  surfaceHex: "#101624",
   width: 1920,
   height: 1080,
   seed: 20261224,
-  metrics: [
-    { label: "Deploy Time", value: "1m 14s", delta: "-68%" },
-    { label: "Tasks Automated", value: "14,280", delta: "+4.2x" },
-    { label: "Team Hours Saved", value: "312 hrs", delta: "This mo." },
-  ],
 };
 
 // ============================================================================
 // 2. SINGLE-SOURCE BEAT TABLE (drives BOTH visuals & window.EVENTS audio sync)
 // ============================================================================
 const BEATS = {
-  hook:     [0.0, 2.8],   // Fast arrival + single hero card arc
-  explode:  [2.8, 6.2],   // Layers separate in 3D iso space (one gap scalar)
-  uiFocus:  [6.2, 9.8],   // Camera glides front-on (<= 10° tilt) + cursor click
-  assemble: [9.8, 12.2],  // Layers snap into final dashboard slot + hold
-  endCard:  [12.2, 15.0], // Dead-center mark + CTA (>= 2s hold)
+  hook:     [0.0, 2.8],
+  explode:  [2.8, 6.2],
+  uiFocus:  [6.2, 9.8],
+  assemble: [9.8, 12.2],
+  endCard:  [12.2, 15.0],
 };
+const CLICK_T = BEATS.uiFocus[0] + 1.55; // 7.75s
 const TOTAL = BEATS.endCard[1];
 
 const EVENTS = [
-  { name: "hook.in",        t: BEATS.hook[0] + 0.05,     type: "whoosh" },
-  { name: "caption.hook",   t: BEATS.hook[0] + 0.20,     type: "pop" },
-  { name: "stack.explode",  t: BEATS.explode[0],         type: "whoosh" },
-  { name: "layer.pop.1",    t: BEATS.explode[0] + 0.15,  type: "pop" },
-  { name: "layer.pop.2",    t: BEATS.explode[0] + 0.30,  type: "pop" },
-  { name: "layer.pop.3",    t: BEATS.explode[0] + 0.45,  type: "pop" },
-  { name: "ui.focus",       t: BEATS.uiFocus[0],         type: "whoosh" },
-  { name: "cursor.click",   t: BEATS.uiFocus[0] + 1.55,  type: "click" },
-  { name: "riser.reveal",   t: BEATS.assemble[0] - 1.0,  type: "riser" },
-  { name: "drop.assemble",  t: BEATS.assemble[0],        type: "impact" },
-  { name: "endcard.lock",   t: BEATS.endCard[0] + 0.15,  type: "impact" },
+  { name: "hook.in",        t: 0.05,                type: "whoosh" },
+  { name: "caption.hook",   t: 0.18,                type: "pop" },
+  { name: "stack.explode",  t: BEATS.explode[0],    type: "whoosh" },
+  { name: "layer.pop.1",    t: BEATS.explode[0]+0.16, type: "pop" },
+  { name: "layer.pop.2",    t: BEATS.explode[0]+0.32, type: "pop" },
+  { name: "layer.pop.3",    t: BEATS.explode[0]+0.48, type: "pop" },
+  { name: "ui.focus",       t: BEATS.uiFocus[0],    type: "whoosh" },
+  { name: "cursor.click",   t: CLICK_T,             type: "click" },
+  { name: "riser.reveal",   t: BEATS.assemble[0]-1.9, type: "riser" },
+  { name: "drop.assemble",  t: BEATS.assemble[0],   type: "impact" },
+  { name: "endcard.lock",   t: BEATS.endCard[0]+0.12, type: "impact" },
 ];
 
 // ============================================================================
@@ -155,51 +237,51 @@ function mulberry32(seed) {
   };
 }
 const rng = mulberry32(CONFIG.seed);
-
 const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 const seg = (t, a, b) => clamp((t - a) / Math.max(1e-5, b - a));
 const lerp = (a, b, u) => a + (b - a) * u;
 const easeExpoOut = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
 const easePower3In = (x) => x * x * x;
 const easePower2InOut = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
-const easeBackOut = (x, s = 1.25) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2);
+const easeBackOut = (x, s = 1.15) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2);
 
 // ============================================================================
-// 4. URL PARAMS (?t=<sec> freeze, ?scale=2 for 4K)
+// 4. URL PARAMS (?t=<sec> freeze, ?scale=2 for 4K, ?render=1 headless)
 // ============================================================================
 const params = new URLSearchParams(location.search);
 const scaleParam = Math.max(0.25, Math.min(2.5, parseFloat(params.get("scale") || "1")));
 const frozenT = params.get("t");
+const renderMode = params.get("render") === "1";
 const W = Math.round(CONFIG.width * scaleParam);
 const H = Math.round(CONFIG.height * scaleParam);
 
 // ============================================================================
-// 5. THREE.JS STAGE (PBR + RoomEnvironment + warm key / cool rim / contact shadow)
+// 5. THREE.JS STAGE (PBR + RoomEnvironment + grid floor + contact shadow)
 // ============================================================================
 const canvas = document.getElementById("c");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
 renderer.setSize(W, H, false);
 renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.08;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(CONFIG.bgHex);
-scene.fog = new THREE.Fog(CONFIG.bgHex, 12, 34);
+scene.fog = new THREE.Fog(CONFIG.bgHex, 12, 32);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 const roomEnv = new RoomEnvironment();
 scene.environment = pmrem.fromScene(roomEnv, 0.04).texture;
-scene.environmentIntensity = 0.55;
+scene.environmentIntensity = 0.6;
 roomEnv.dispose();
 pmrem.dispose();
 
 const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 80);
 
-// Warm key + cool rim + soft fill
-const keyLight = new THREE.DirectionalLight(0xfff1de, 2.8);
+// Warm key + cool rim + soft hemi fill
+const keyLight = new THREE.DirectionalLight(0xfff1de, 3.0);
 keyLight.position.set(5, 7, 6);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
@@ -207,22 +289,32 @@ keyLight.shadow.normalBias = 0.02;
 keyLight.shadow.bias = -0.0001;
 scene.add(keyLight);
 
-const rimLight = new THREE.DirectionalLight(0x8ec5ff, 1.45);
+const rimLight = new THREE.DirectionalLight(0x8ec5ff, 1.65);
 rimLight.position.set(-6, 4, -5);
 scene.add(rimLight);
 
-const hemiLight = new THREE.HemisphereLight(0xa5b4fc, 0x0f172a, 0.5);
-scene.add(hemiLight);
+const accentPoint = new THREE.PointLight(0xff6b35, 22, 16, 2);
+accentPoint.position.set(2.4, 1.6, 3.4);
+scene.add(accentPoint);
 
-// Grounded contact shadow quad (fake soft blob, zero acne)
+scene.add(new THREE.HemisphereLight(0xa5b4fc, 0x0f172a, 0.52));
+
+// Subtle 3D architectural floor grid (makes camera sweep feel unmistakably 3D)
+const grid = new THREE.GridHelper(36, 36, 0x334155, 0x172033);
+grid.position.y = -2.45;
+grid.material.transparent = true;
+grid.material.opacity = 0.72;
+scene.add(grid);
+
+// Soft radial contact shadow under hero stack
 function makeContactShadowTexture() {
   const s = 256;
   const cv = document.createElement("canvas");
   cv.width = cv.height = s;
   const ctx = cv.getContext("2d");
-  const g = ctx.createRadialGradient(s / 2, s / 2, 10, s / 2, s / 2, s / 2);
-  g.addColorStop(0, "rgba(0,0,0,0.58)");
-  g.addColorStop(0.55, "rgba(0,0,0,0.18)");
+  const g = ctx.createRadialGradient(s / 2, s / 2, 12, s / 2, s / 2, s / 2);
+  g.addColorStop(0, "rgba(0,0,0,0.68)");
+  g.addColorStop(0.55, "rgba(0,0,0,0.24)");
   g.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, s, s);
@@ -231,31 +323,31 @@ function makeContactShadowTexture() {
   return tex;
 }
 const shadowBlob = new THREE.Mesh(
-  new THREE.PlaneGeometry(8.5, 5.5),
+  new THREE.PlaneGeometry(9.6, 6.2),
   new THREE.MeshBasicMaterial({ map: makeContactShadowTexture(), transparent: true, depthWrite: false })
 );
 shadowBlob.rotation.x = -Math.PI / 2;
-shadowBlob.position.y = -1.65;
+shadowBlob.position.y = -2.23;
 scene.add(shadowBlob);
 
-// Subtle deterministic ambient particles (seeded)
-const pCount = 90;
+// Seeded floating depth particles
+const pCount = 130;
 const pPos = new Float32Array(pCount * 3);
 for (let i = 0; i < pCount; i++) {
-  pPos[i * 3 + 0] = (rng() - 0.5) * 18;
-  pPos[i * 3 + 1] = (rng() - 0.5) * 10;
-  pPos[i * 3 + 2] = -2 - rng() * 14;
+  pPos[i * 3 + 0] = (rng() - 0.5) * 20;
+  pPos[i * 3 + 1] = (rng() - 0.5) * 11;
+  pPos[i * 3 + 2] = -2.5 - rng() * 14;
 }
 const pGeo = new THREE.BufferGeometry();
 pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
 const particles = new THREE.Points(
   pGeo,
-  new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.045, transparent: true, opacity: 0.45 })
+  new THREE.PointsMaterial({ color: 0xcbd5e1, size: 0.05, transparent: true, opacity: 0.42 })
 );
 scene.add(particles);
 
 // ============================================================================
-// 6. SUPERSAMPLED 2x CRISP UI TEXTURE BUILDER (fixes blurry 3D text)
+// 6. SUPERSAMPLED 2x CRISP UI TEXTURE BUILDER
 // ============================================================================
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -269,7 +361,7 @@ function roundRect(ctx, x, y, w, h, r) {
 
 function makePanelTexture(logicalW, logicalH, drawFn) {
   const cv = document.createElement("canvas");
-  cv.width = logicalW * 2;   // 2x supersampled!
+  cv.width = logicalW * 2;
   cv.height = logicalH * 2;
   const ctx = cv.getContext("2d");
   ctx.scale(2, 2);
@@ -279,268 +371,432 @@ function makePanelTexture(logicalW, logicalH, drawFn) {
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
-  return { tex, cv, ctx, redraw: (fn) => { ctx.clearRect(0, 0, logicalW, logicalH); fn(ctx, logicalW, logicalH); tex.needsUpdate = true; } };
+  return {
+    tex, cv, ctx,
+    redraw(fn) {
+      ctx.clearRect(0, 0, logicalW, logicalH);
+      fn(ctx, logicalW, logicalH);
+      tex.needsUpdate = true;
+    },
+  };
 }
 
-// Create a crisp layered SaaS Dashboard Panel with real thickness
-function buildGlassCard(w, h, depth, panelTex) {
+// Build true rounded 3D glass/aluminum slab (zero square corners!)
+function makeRoundedShape(w, h, r) {
+  const s = new THREE.Shape();
+  const hw = w / 2, hh = h / 2;
+  const rr = Math.min(r, hw, hh);
+  s.moveTo(-hw + rr, -hh);
+  s.lineTo(hw - rr, -hh);
+  s.quadraticCurveTo(hw, -hh, hw, -hh + rr);
+  s.lineTo(hw, hh - rr);
+  s.quadraticCurveTo(hw, hh, hw - rr, hh);
+  s.lineTo(-hw + rr, hh);
+  s.quadraticCurveTo(-hw, hh, -hw, hh - rr);
+  s.lineTo(-hw, -hh + rr);
+  s.quadraticCurveTo(-hw, -hh, -hw + rr, -hh);
+  return s;
+}
+
+function buildGlassCard(w, h, depth, panelTex, rimColor = 0x475569, cornerR = 0.16) {
   const group = new THREE.Group();
+  const shape = makeRoundedShape(w, h, cornerR);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.025,
+    bevelSize: 0.02,
+    bevelSegments: 4,
+    curveSegments: 16,
+  });
+  geo.center();
+
   const body = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, depth),
+    geo,
     new THREE.MeshPhysicalMaterial({
-      color: 0x161f33,
-      metalness: 0.42,
-      roughness: 0.42,
-      clearcoat: 0.65,
-      clearcoatRoughness: 0.18,
+      color: 0x162036,
+      metalness: 0.55,
+      roughness: 0.36,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.14,
     })
   );
   body.castShadow = true;
   body.receiveShadow = true;
   group.add(body);
 
+  // Subtle rounded glowing edge ring matched to panel radius
+  const ringPts = shape.getPoints(48).map((p) => new THREE.Vector3(p.x, p.y, depth / 2 + 0.026));
+  const edges = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints(ringPts),
+    new THREE.LineBasicMaterial({ color: rimColor, transparent: true, opacity: 0.55 })
+  );
+  group.add(edges);
+
   const face = new THREE.Mesh(
-    new THREE.PlaneGeometry(w * 0.985, h * 0.985),
+    new THREE.PlaneGeometry(w, h),
     new THREE.MeshBasicMaterial({ map: panelTex, transparent: true })
   );
-  face.position.z = depth / 2 + 0.004;
+  face.position.z = depth / 2 + 0.028;
   group.add(face);
-  return group;
+  return { group, edges };
 }
 
-// Layer 0 (Base): Main SaaS Dashboard
-const basePanel = makePanelTexture(960, 560, (ctx, w, h) => drawDashboard(ctx, w, h, false, 0));
-function drawDashboard(ctx, w, h, active, tHover) {
+// Button position in base card local coordinates (used for exact cursor projection!)
+const DASH_W = 960, DASH_H = 560;
+const CARD_W = 6.6, CARD_H = 3.85;
+const BTN_PX = { x: DASH_W - 216, y: 12, w: 186, h: 36 };
+const btnLocalX = ((BTN_PX.x + BTN_PX.w / 2) / DASH_W - 0.5) * CARD_W;
+const btnLocalY = (0.5 - (BTN_PX.y + BTN_PX.h / 2) / DASH_H) * CARD_H;
+
+function drawDashboard(ctx, w, h, active, tDeploy, tSec) {
   roundRect(ctx, 0, 0, w, h, 24);
   const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, "#111827");
-  bg.addColorStop(1, "#0b1120");
+  bg.addColorStop(0, "#121a2d");
+  bg.addColorStop(1, "#0a0f1d");
   ctx.fillStyle = bg;
   ctx.fill();
-  ctx.strokeStyle = "rgba(148,163,184,0.22)";
+  ctx.strokeStyle = active ? "rgba(74, 222, 128, 0.45)" : "rgba(148, 163, 184, 0.25)";
   ctx.lineWidth = 2;
   ctx.stroke();
 
   // Top chrome bar
-  ctx.fillStyle = "rgba(255,255,255,0.04)";
-  ctx.fillRect(0, 0, w, 58);
-  ["#f87171", "#fbbf24", "#34d399"].forEach((c, i) => {
-    ctx.beginPath(); ctx.fillStyle = c; ctx.arc(32 + i * 22, 29, 6.5, 0, Math.PI * 2); ctx.fill();
-  });
-  ctx.fillStyle = "rgba(248,250,252,0.75)";
-  ctx.font = "600 17px Inter, sans-serif";
-  ctx.fillText(CONFIG.brand + "  /  Live Pipeline", 118, 35);
+  ctx.save();
+  roundRect(ctx, 0, 0, w, 60, 24);
+  ctx.clip();
+  ctx.fillStyle = "rgba(255,255,255,0.045)";
+  ctx.fillRect(0, 0, w, 60);
+  ctx.restore();
 
-  // Action button (clicked in uiFocus beat!)
-  const btnX = w - 210, btnY = 14, btnW = 182, btnH = 34;
-  roundRect(ctx, btnX, btnY, btnW, btnH, 10);
+  ["#f87171", "#fbbf24", "#34d399"].forEach((c, i) => {
+    ctx.beginPath(); ctx.fillStyle = c; ctx.arc(32 + i * 22, 30, 6.5, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = "rgba(248,250,252,0.82)";
+  ctx.font = "600 17px 'Segoe UI', Inter, sans-serif";
+  ctx.fillText("Acme Flow  /  Production Release v4.2", 114, 36);
+
+  // Deploy / Published button
+  roundRect(ctx, BTN_PX.x, BTN_PX.y, BTN_PX.w, BTN_PX.h, 10);
   ctx.fillStyle = active ? "#22c55e" : CONFIG.accentHex;
   ctx.fill();
   ctx.fillStyle = "#07090f";
-  ctx.font = "700 15px Inter, sans-serif";
+  ctx.font = "700 15px 'Segoe UI', Inter, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(active ? "Published ✓" : "Deploy Release", btnX + btnW / 2, btnY + 22);
+  ctx.fillText(active ? "Published ✓" : "Deploy Release", BTN_PX.x + BTN_PX.w / 2, BTN_PX.y + 24);
   ctx.textAlign = "left";
 
-  // 3 KPI metric cards
-  CONFIG.metrics.forEach((m, i) => {
-    const cx = 34 + i * 304, cy = 88, cw = 282, ch = 128;
+  // Rolling KPI counters
+  const countU = easeExpoOut(seg(tSec, 0.2, 2.4));
+  const tasksVal = Math.round(lerp(9420, active ? 14890 : 14280, countU)).toLocaleString();
+  const deployVal = active ? "0m 58s" : "1m 14s";
+  const hoursVal = active ? "348 hrs" : "312 hrs";
+  const metrics = [
+    { label: "Deploy Time", value: deployVal, delta: active ? "-75% fastest" : "-68% vs avg" },
+    { label: "Tasks Automated", value: tasksVal, delta: "+4.2x velocity" },
+    { label: "Team Hours Saved", value: hoursVal, delta: "This month" },
+  ];
+
+  metrics.forEach((m, i) => {
+    const cx = 34 + i * 304, cy = 88, cw = 282, ch = 132;
     roundRect(ctx, cx, cy, cw, ch, 16);
-    ctx.fillStyle = "rgba(255,255,255,0.045)";
+    ctx.fillStyle = "rgba(255,255,255,0.048)";
     ctx.fill();
-    ctx.strokeStyle = active && i === 0 ? "rgba(34,197,94,0.55)" : "rgba(148,163,184,0.14)";
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = active && i === 0 ? "rgba(74, 222, 128, 0.6)" : "rgba(148,163,184,0.16)";
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
-    ctx.fillStyle = "rgba(148,163,184,0.88)";
-    ctx.font = "500 16px Inter, sans-serif";
+    ctx.fillStyle = "rgba(148,163,184,0.92)";
+    ctx.font = "600 16px 'Segoe UI', Inter, sans-serif";
     ctx.fillText(m.label, cx + 22, cy + 36);
 
     ctx.fillStyle = "#f8fafc";
-    ctx.font = "700 40px Inter, sans-serif";
-    ctx.fillText(m.value, cx + 22, cy + 88);
+    ctx.font = "800 40px 'Segoe UI', Inter, sans-serif";
+    ctx.fillText(m.value, cx + 22, cy + 89);
 
     ctx.fillStyle = active ? "#4ade80" : CONFIG.accentHex;
-    ctx.font = "600 16px Inter, sans-serif";
-    ctx.fillText(m.delta, cx + 22, cy + 112);
+    ctx.font = "600 16px 'Segoe UI', Inter, sans-serif";
+    ctx.fillText(m.delta, cx + 22, cy + 116);
   });
 
-  // Live area chart
-  const gx = 34, gy = 248, gw = w - 68, gh = 268;
+  // Live area chart with smooth gradient fill
+  const gx = 34, gy = 250, gw = w - 68, gh = 270;
   roundRect(ctx, gx, gy, gw, gh, 16);
   ctx.fillStyle = "rgba(255,255,255,0.03)";
   ctx.fill();
-  ctx.strokeStyle = "rgba(148,163,184,0.12)";
+  ctx.strokeStyle = "rgba(148,163,184,0.14)";
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  ctx.beginPath();
-  const pts = 14;
-  for (let i = 0; i <= pts; i++) {
-    const px = gx + 28 + (gw - 56) * (i / pts);
-    const wave = Math.sin(i * 0.65 + (active ? 0.5 : 0)) * 34;
-    const rise = (i / pts) * (active ? 148 : 112);
-    const py = gy + gh - 34 - rise - wave * 0.45 - Math.sin(tHover * Math.PI) * 10;
-    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  // Horizontal grid lines
+  ctx.strokeStyle = "rgba(148,163,184,0.08)";
+  ctx.lineWidth = 1;
+  for (let r = 1; r <= 4; r++) {
+    const yy = gy + (gh / 5) * r;
+    ctx.beginPath(); ctx.moveTo(gx + 22, yy); ctx.lineTo(gx + gw - 22, yy); ctx.stroke();
   }
+
+  ctx.fillStyle = "rgba(148,163,184,0.85)";
+  ctx.font = "600 15px 'Segoe UI', Inter, sans-serif";
+  ctx.fillText("RELEASE THROUGHPUT (LIVE)", gx + 24, gy + 30);
+
+  const pts = 16;
+  const coords = [];
+  const surge = easeExpoOut(tDeploy);
+  for (let i = 0; i <= pts; i++) {
+    const u = i / pts;
+    const px = gx + 26 + (gw - 52) * u;
+    const wave = Math.sin(i * 0.72 + tSec * 0.6) * 20;
+    const rise = u * (112 + surge * 58);
+    const py = gy + gh - 34 - rise - wave * 0.55;
+    coords.push([px, py]);
+  }
+
+  // Area fill
+  ctx.beginPath();
+  ctx.moveTo(coords[0][0], gy + gh - 18);
+  coords.forEach(([x, y]) => ctx.lineTo(x, y));
+  ctx.lineTo(coords[coords.length - 1][0], gy + gh - 18);
+  ctx.closePath();
+  const area = ctx.createLinearGradient(0, gy + 30, 0, gy + gh);
+  if (active) {
+    area.addColorStop(0, "rgba(74, 222, 128, 0.34)");
+    area.addColorStop(1, "rgba(74, 222, 128, 0.0)");
+  } else {
+    area.addColorStop(0, "rgba(255, 107, 53, 0.32)");
+    area.addColorStop(1, "rgba(255, 107, 53, 0.0)");
+  }
+  ctx.fillStyle = area;
+  ctx.fill();
+
+  // Stroke line
+  ctx.beginPath();
+  coords.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
   ctx.strokeStyle = active ? "#4ade80" : CONFIG.accentHex;
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 4.2;
   ctx.stroke();
+
+  // Pulsing live dot on last point
+  const [lx, ly] = coords[coords.length - 1];
+  ctx.beginPath(); ctx.arc(lx, ly, 12, 0, Math.PI * 2);
+  ctx.fillStyle = active ? "rgba(74,222,128,0.28)" : "rgba(255,107,53,0.28)";
+  ctx.fill();
+  ctx.beginPath(); ctx.arc(lx, ly, 6, 0, Math.PI * 2);
+  ctx.fillStyle = active ? "#4ade80" : CONFIG.accentHex;
+  ctx.fill();
 }
 
-// Layer 1 (Mid): Floating Workflow Node Card
-const midPanel = makePanelTexture(420, 170, (ctx, w, h) => {
-  roundRect(ctx, 0, 0, w, h, 20);
-  ctx.fillStyle = "rgba(17,24,39,0.96)";
+const basePanel = makePanelTexture(DASH_W, DASH_H, (ctx, w, h) => drawDashboard(ctx, w, h, false, 0, 0));
+
+const midPanel = makePanelTexture(440, 178, (ctx, w, h) => {
+  roundRect(ctx, 0, 0, w, h, 22);
+  ctx.fillStyle = "rgba(13, 20, 36, 0.96)";
   ctx.fill();
-  ctx.strokeStyle = "rgba(255,107,53,0.65)";
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "rgba(255, 107, 53, 0.72)";
+  ctx.lineWidth = 2.6;
   ctx.stroke();
   ctx.fillStyle = CONFIG.accentHex;
-  ctx.font = "700 18px Inter, sans-serif";
+  ctx.font = "700 17px 'Segoe UI', Inter, sans-serif";
   ctx.fillText("WORKFLOW ENGINE", 28, 46);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "700 32px Inter, sans-serif";
-  ctx.fillText("Auto-syncs 12 tools", 28, 96);
-  ctx.fillStyle = "rgba(148,163,184,0.9)";
-  ctx.font = "500 19px Inter, sans-serif";
-  ctx.fillText("Zero retries · sub-120ms latency", 28, 134);
+  ctx.font = "800 32px 'Segoe UI', Inter, sans-serif";
+  ctx.fillText("Auto-syncs 12 tools", 28, 98);
+  ctx.fillStyle = "rgba(148,163,184,0.92)";
+  ctx.font = "500 19px 'Segoe UI', Inter, sans-serif";
+  ctx.fillText("Zero retries · sub-120ms latency", 28, 138);
 });
 
-// Layer 2 (Top): Crisp Floating Pill Badge
-const topPanel = makePanelTexture(320, 86, (ctx, w, h) => {
-  roundRect(ctx, 0, 0, w, h, 43);
+const topPanel = makePanelTexture(340, 92, (ctx, w, h) => {
+  roundRect(ctx, 0, 0, w, h, 46);
   ctx.fillStyle = "#f8fafc";
   ctx.fill();
+  ctx.beginPath(); ctx.arc(46, 46, 9, 0, Math.PI * 2);
+  ctx.fillStyle = "#22c55e"; ctx.fill();
   ctx.fillStyle = "#07090f";
-  ctx.font = "700 28px Inter, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("●  99.98% Uptime", w / 2, 53);
+  ctx.font = "800 28px 'Segoe UI', Inter, sans-serif";
+  ctx.fillText("99.98% Uptime", 72, 56);
+});
+
+const codePanel = makePanelTexture(380, 140, (ctx, w, h) => {
+  roundRect(ctx, 0, 0, w, h, 18);
+  ctx.fillStyle = "rgba(10, 15, 29, 0.96)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "700 16px Consolas, monospace";
+  ctx.fillText("$ acme deploy --prod", 24, 46);
+  ctx.fillStyle = "#4ade80";
+  ctx.font = "600 15px Consolas, monospace";
+  ctx.fillText("✓ Build verified in 14.2s", 24, 82);
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillText("✓ Zero-downtime swap live", 24, 112);
 });
 
 const stackRoot = new THREE.Group();
-const baseCard = buildGlassCard(6.4, 3.74, 0.16, basePanel.tex);
-const midCard  = buildGlassCard(2.8, 1.13, 0.10, midPanel.tex);
-const topCard  = buildGlassCard(2.1, 0.56, 0.08, topPanel.tex);
-midCard.position.set(-1.35, -0.35, 0.18);
-topCard.position.set(1.65, 0.92, 0.24);
-stackRoot.add(baseCard, midCard, topCard);
+const baseCard = buildGlassCard(CARD_W, CARD_H, 0.16, basePanel.tex, 0x64748b, 0.17);
+const midCard  = buildGlassCard(2.65, 1.08, 0.11, midPanel.tex, 0xff6b35, 0.14);
+const topCard  = buildGlassCard(2.05, 0.56, 0.08, topPanel.tex, 0x22c55e, 0.27);
+const codeCard = buildGlassCard(2.45, 0.90, 0.09, codePanel.tex, 0x38bdf8, 0.12);
+
+// Perimeter framing: NEVER cover the KPIs, Deploy button, or throughput chart!
+midCard.group.position.set(-2.95, -1.22, 0.36);
+topCard.group.position.set(2.95, 1.48, 0.38);
+codeCard.group.position.set(2.85, -1.28, 0.34);
+stackRoot.add(baseCard.group, midCard.group, topCard.group, codeCard.group);
 scene.add(stackRoot);
 
-// Populate End-Card HTML
+// Populate HUD elements
 document.getElementById("brandName").textContent = CONFIG.brand;
 document.getElementById("brandTagline").textContent = CONFIG.tagline;
 document.getElementById("brandCta").textContent = CONFIG.cta;
 const captionEl = document.getElementById("caption");
 const endcardEl = document.getElementById("endcard");
+const glowEl = document.getElementById("glow");
+const cursorEl = document.getElementById("cursor");
+const badgeEl = document.getElementById("badge");
+const badgeTextEl = document.getElementById("badgeText");
+const badgeDotEl = document.getElementById("badgeDot");
+
+function renderWords(words, localT, totalDur) {
+  const exitStart = totalDur - 0.34;
+  return words.map((w, i) => {
+    const inU = easeExpoOut(seg(localT, i * 0.065, i * 0.065 + 0.42));
+    const outU = easePower3In(seg(localT, exitStart + i * 0.025, totalDur));
+    const op = clamp(inU * (1 - outU));
+    const y = (1 - inU) * 18 - outU * 10;
+    const blur = (1 - inU) * 8 + outU * 8;
+    return `<span class="w" style="opacity:${op.toFixed(3)};transform:translateY(${y.toFixed(1)}px);filter:blur(${blur.toFixed(1)}px)">${w}</span>`;
+  }).join("");
+}
 
 // ============================================================================
 // 7. PURE FUNCTION renderAt(t) — EVERY FRAME DEPENDS ONLY ON t
 // ============================================================================
-let lastActiveState = null;
-
 function renderAt(rawT) {
   const t = clamp(rawT, 0, TOTAL);
 
-  // Subtle environment highlight sweep (turn env, not object)
-  scene.environmentRotation.y = t * 0.14;
-  particles.position.y = Math.sin(t * 0.35) * 0.25;
+  scene.environmentRotation.y = t * 0.16;
+  particles.position.y = Math.sin(t * 0.38) * 0.28;
 
-  // Compute explode gap scalar (single shared driver for isometric separation)
-  const expIn = easePower2InOut(seg(t, BEATS.explode[0], BEATS.explode[0] + 1.1));
-  const expOut = easePower2InOut(seg(t, BEATS.assemble[0] - 0.5, BEATS.assemble[0] + 0.55));
+  // One shared explode gap scalar for crisp isometric layer separation
+  const expIn = easePower2InOut(seg(t, BEATS.explode[0], BEATS.explode[0] + 1.05));
+  const expOut = easePower2InOut(seg(t, BEATS.assemble[0] - 0.6, BEATS.assemble[0] + 0.55));
   const gap = expIn * (1 - expOut);
 
-  midCard.position.set(
-    lerp(-1.35, -1.65, gap),
-    lerp(-0.35, 0.15, gap),
-    lerp(0.18, 1.15, gap)
-  );
-  topCard.position.set(
-    lerp(1.65, 1.85, gap),
-    lerp(0.92, 1.35, gap),
-    lerp(0.24, 1.95, gap)
-  );
+  midCard.group.position.set(lerp(-2.95, -3.55, gap), lerp(-1.22, -0.35, gap), lerp(0.36, 1.35, gap));
+  topCard.group.position.set(lerp(3.15, 3.60, gap), lerp(1.62, 1.98, gap), lerp(0.38, 1.80, gap));
+  codeCard.group.position.set(lerp(2.85, 3.45, gap), lerp(-1.28, -0.68, gap), lerp(0.34, 1.48, gap));
 
-  // Click state update (exact click frame from BEATS)
-  const clickFrameT = BEATS.uiFocus[0] + 1.55;
-  const active = t >= clickFrameT;
-  const hoverPulse = seg(t, clickFrameT, clickFrameT + 0.45);
-  if (lastActiveState !== active || (hoverPulse > 0 && hoverPulse < 1)) {
-    basePanel.redraw((ctx, w, h) => drawDashboard(ctx, w, h, active, hoverPulse));
-    lastActiveState = active;
-  }
+  // Smoothly scale away perimeter cards during tight UI Focus so nothing crops off frame edges!
+  const focusHide = easePower2InOut(seg(t, BEATS.uiFocus[0], BEATS.uiFocus[0] + 0.55)) *
+                    (1 - easePower2InOut(seg(t, BEATS.assemble[0] - 0.35, BEATS.assemble[0] + 0.55)));
+  const cardScale = 1 - focusHide;
+  midCard.group.scale.setScalar(Math.max(0.001, cardScale));
+  topCard.group.scale.setScalar(Math.max(0.001, cardScale));
+  codeCard.group.scale.setScalar(Math.max(0.001, cardScale));
+  midCard.group.visible = cardScale > 0.04;
+  topCard.group.visible = cardScale > 0.04;
+  codeCard.group.visible = cardScale > 0.04;
 
-  // One continuous camera arc (never reverses!)
+  // Live canvas redraw on every frame so KPI roll & live wave stay smooth
+  const active = t >= CLICK_T;
+  const deployU = seg(t, CLICK_T, CLICK_T + 1.15);
+  basePanel.redraw((ctx, w, h) => drawDashboard(ctx, w, h, active, deployU, t));
+
+  // Shift ambient light color from brand orange → emerald green on publish
+  const gMix = easeExpoOut(seg(t, CLICK_T, CLICK_T + 0.45));
+  accentPoint.color.setHex(0xff6b35).lerp(new THREE.Color(0x22c55e), gMix);
+  baseCard.edges.material.color.setHex(0x64748b).lerp(new THREE.Color(0x4ade80), gMix);
+  glowEl.style.background = active
+    ? "radial-gradient(circle, rgba(34, 197, 94, 0.34) 0%, rgba(56, 189, 248, 0.10) 34%, transparent 66%)"
+    : "radial-gradient(circle, rgba(255, 107, 53, 0.34) 0%, rgba(56, 189, 248, 0.10) 34%, transparent 66%)";
+
+  // Continuous one-camera arc (fast-in, long settle, crisp front-on UI read)
   const hU = easeExpoOut(seg(t, BEATS.hook[0], BEATS.hook[1]));
   const eU = easePower2InOut(seg(t, BEATS.explode[0], BEATS.explode[1]));
-  const fU = easePower2InOut(seg(t, BEATS.uiFocus[0], BEATS.uiFocus[0] + 1.2));
+  const fU = easePower2InOut(seg(t, BEATS.uiFocus[0], BEATS.uiFocus[0] + 1.1));
   const aU = easePower2InOut(seg(t, BEATS.assemble[0], BEATS.assemble[1]));
 
-  let camX = lerp(-2.6, -1.4, hU);
-  let camY = lerp(2.1, 1.05, hU);
-  let camZ = lerp(12.2, 8.6, hU);
-  let rotY = lerp(0.32, 0.18, hU);
-  let rotX = lerp(-0.14, -0.06, hU);
+  let camX = lerp(-2.35, -1.05, hU);
+  let camY = lerp(1.85, 0.90, hU);
+  let camZ = lerp(13.2, 10.6, hU);
+  let rotY = lerp(0.24, 0.14, hU);
+  let rotX = lerp(-0.10, -0.04, hU);
 
-  // Explode orbit sweep
-  camX = lerp(camX, 2.35, eU);
-  camY = lerp(camY, 1.65, eU);
-  camZ = lerp(camZ, 9.4, eU);
-  rotY = lerp(rotY, -0.34, eU);
-  rotX = lerp(rotX, -0.18, eU);
+  camX = lerp(camX, 2.75, eU);
+  camY = lerp(camY, 1.50, eU);
+  camZ = lerp(camZ, 11.4, eU);
+  rotY = lerp(rotY, -0.28, eU);
+  rotX = lerp(rotX, -0.14, eU);
 
-  // Crisp front-on UI read (<= 6° tilt so every label stays sharp!)
-  camX = lerp(camX, 0.15, fU);
-  camY = lerp(camY, 0.22, fU);
-  camZ = lerp(camZ, 7.65, fU);
-  rotY = lerp(rotY, -0.05, fU);
-  rotX = lerp(rotX, -0.03, fU);
+  camX = lerp(camX, 0.0, fU);
+  camY = lerp(camY, 0.14, fU);
+  camZ = lerp(camZ, 9.25, fU);
+  rotY = lerp(rotY, -0.02, fU);
+  rotX = lerp(rotX, -0.02, fU);
 
-  // Pull back cleanly into end card
-  camZ = lerp(camZ, 11.4, aU);
-  stackRoot.position.y = lerp(0, -0.25, aU) + Math.sin(t * 0.9) * 0.04 * (1 - aU);
+  camZ = lerp(camZ, 12.6, aU);
+  stackRoot.position.y = lerp(0, -0.18, aU) + Math.sin(t * 0.95) * 0.04 * (1 - aU);
   stackRoot.rotation.set(rotX, rotY, 0);
 
-  // Scale down & fade scene smoothly for dead-center end card
   const endU = easeExpoOut(seg(t, BEATS.endCard[0], BEATS.endCard[0] + 0.65));
-  const s = 1 - endU * 0.28;
-  stackRoot.scale.setScalar(s);
+  stackRoot.scale.setScalar(1 - endU * 0.25);
   stackRoot.visible = endU < 0.98;
   shadowBlob.visible = endU < 0.95;
+  grid.visible = endU < 0.95;
 
   camera.position.set(camX, camY, camZ);
-  camera.lookAt(0, 0.08, 0);
-
-  // Kinetic caption swaps (no overlap between lines)
-  let capHtml = "", capOp = 0, capY = 0;
-  if (t < BEATS.explode[0]) {
-    capHtml = CONFIG.hook;
-    const iU = easeExpoOut(seg(t, BEATS.hook[0] + 0.12, BEATS.hook[0] + 0.62));
-    const oU = easePower3In(seg(t, BEATS.explode[0] - 0.28, BEATS.explode[0]));
-    capOp = iU * (1 - oU);
-    capY = (1 - iU) * 18 - oU * 10;
-  } else if (t < BEATS.uiFocus[0]) {
-    capHtml = CONFIG.feature1;
-    const iU = easeExpoOut(seg(t, BEATS.explode[0] + 0.15, BEATS.explode[0] + 0.65));
-    const oU = easePower3In(seg(t, BEATS.uiFocus[0] - 0.28, BEATS.uiFocus[0]));
-    capOp = iU * (1 - oU);
-    capY = (1 - iU) * 18 - oU * 10;
-  } else if (t < BEATS.endCard[0]) {
-    capHtml = CONFIG.feature2;
-    const iU = easeExpoOut(seg(t, BEATS.uiFocus[0] + 0.15, BEATS.uiFocus[0] + 0.65));
-    const oU = easePower3In(seg(t, BEATS.endCard[0] - 0.3, BEATS.endCard[0]));
-    capOp = iU * (1 - oU);
-    capY = (1 - iU) * 18 - oU * 10;
-  }
-  captionEl.innerHTML = capHtml;
-  captionEl.style.opacity = capOp.toFixed(3);
-  captionEl.style.transform = `translate(-50%, ${capY.toFixed(1)}px)`;
-
-  // End card (dead center, >= 2s clean hold)
-  endcardEl.style.opacity = endU.toFixed(3);
-  endcardEl.style.transform = `scale(${lerp(0.94, 1.0, easeBackOut(endU, 1.05)).toFixed(4)})`;
+  camera.lookAt(0, 0.06, 0);
+  stackRoot.updateMatrixWorld(true);
+  camera.updateMatrixWorld(true);
 
   renderer.render(scene, camera);
+
+  // Exact 3D -> 2D projection for cursor hitting "Deploy Release"
+  const curVis = seg(t, CLICK_T - 0.95, CLICK_T - 0.7) * (1 - seg(t, CLICK_T + 0.65, CLICK_T + 0.95));
+  if (curVis > 0.01) {
+    const btnWorld = new THREE.Vector3(btnLocalX, btnLocalY, 0.11).applyMatrix4(baseCard.group.matrixWorld);
+    btnWorld.project(camera);
+    const tx = (btnWorld.x * 0.5 + 0.5) * window.innerWidth;
+    const ty = (-btnWorld.y * 0.5 + 0.5) * window.innerHeight;
+    const approach = easeExpoOut(seg(t, CLICK_T - 0.95, CLICK_T - 0.06));
+    const cx = lerp(tx + window.innerWidth * 0.22, tx, approach);
+    const cy = lerp(ty + window.innerHeight * 0.34, ty, approach);
+    const pressDown = seg(t, CLICK_T - 0.04, CLICK_T + 0.04);
+    const pressUp = seg(t, CLICK_T + 0.05, CLICK_T + 0.16);
+    const cScale = 1 - 0.22 * pressDown * (1 - pressUp);
+    cursorEl.style.opacity = curVis.toFixed(3);
+    cursorEl.style.transform = `translate(${(cx - 8).toFixed(1)}px, ${(cy - 6).toFixed(1)}px) scale(${cScale.toFixed(3)})`;
+  } else {
+    cursorEl.style.opacity = "0";
+  }
+
+  // Word-by-word kinetic captions
+  if (t < BEATS.explode[0]) {
+    captionEl.innerHTML = renderWords(CONFIG.hookWords, t - BEATS.hook[0], BEATS.explode[0] - BEATS.hook[0]);
+    captionEl.style.opacity = "1";
+    badgeTextEl.textContent = "LIVE PIPELINE";
+    badgeDotEl.style.background = "#ff6b35";
+  } else if (t < BEATS.uiFocus[0]) {
+    captionEl.innerHTML = renderWords(CONFIG.feat1Words, t - BEATS.explode[0], BEATS.uiFocus[0] - BEATS.explode[0]);
+    captionEl.style.opacity = "1";
+    badgeTextEl.textContent = "3D ARCHITECTURE";
+    badgeDotEl.style.background = "#38bdf8";
+  } else if (t < BEATS.assemble[0]) {
+    captionEl.innerHTML = renderWords(CONFIG.feat2Words, t - BEATS.uiFocus[0], BEATS.assemble[0] - BEATS.uiFocus[0]);
+    captionEl.style.opacity = "1";
+    badgeTextEl.textContent = active ? "DEPLOYED · 0 DOWNTIME" : "READY TO DEPLOY";
+    badgeDotEl.style.background = active ? "#22c55e" : "#ff6b35";
+  } else {
+    captionEl.innerHTML = "";
+    captionEl.style.opacity = "0";
+  }
+  badgeEl.style.opacity = (1 - endU).toFixed(3);
+
+  // End card (dead center, >= 2.2s clean hold)
+  endcardEl.style.opacity = endU.toFixed(3);
+  endcardEl.style.transform = `scale(${lerp(0.94, 1.0, easeBackOut(endU, 1.0)).toFixed(4)})`;
 }
 
 // Expose BOTH motion-design & HyperFrames contracts
@@ -550,9 +806,11 @@ window.EVENTS = EVENTS;
 window.CONFIG = CONFIG;
 window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
 
-// Initial draw + live preview loop only when NOT frozen by ?t=
 if (frozenT !== null) {
   renderAt(parseFloat(frozenT));
+  window.ready = true;
+} else if (renderMode) {
+  renderAt(0);
   window.ready = true;
 } else {
   renderAt(0);

@@ -21,6 +21,9 @@ cache/
 *.jpg
 *.png
 !docs/*.png
+!examples/**/*.mp4
+!examples/**/*.gif
+!examples/**/*.jpg
 
 # Secrets & OS
 .env

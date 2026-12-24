@@ -1,5 +1,10 @@
 # Examples
 
+![Acme Flow 3D + UI SaaS Showcase Preview](./acme-flow/preview.gif)
+
+> **Rendered directly on PC** with `scripts/render_video.mjs` (`1920×1080`, `30fps`, `15.0s`, real CC0 SFX, zero AI video generation):
+> **[▶ demo-16x9.mp4](./acme-flow/demo-16x9.mp4)** · **[Poster Frame](./acme-flow/poster.jpg)** · **[16-Frame Contact Sheet](./acme-flow/sheet.jpg)** · **[SFX Credits](./acme-flow/CREDITS.txt)**
+
 A complete, end-to-end **1–5 worked example** using the fictional SaaS product **Acme Flow** (automated CI/CD & release tracker):
 
 | # | Example | File | What It Demonstrates |

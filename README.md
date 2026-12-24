@@ -2,6 +2,10 @@
 
 An AI agent skill for building, editing, sound-designing, verifying, and exporting **3D + crisp UI SaaS product showcase videos, launch films, and performance ads** using deterministic code-to-video pipelines.
 
+![Acme Flow 3D + UI SaaS Showcase Preview](./examples/acme-flow/preview.gif)
+
+**[▶ Download 1080p MP4 with real CC0 SFX](./examples/acme-flow/demo-16x9.mp4)** · **[Contact Sheet (QC)](./examples/acme-flow/sheet.jpg)** · **[Full 1–5 Worked Example](./examples/README.md)**
+
 ## Why It's Different
 
 - **Hybrid 3D + Crisp UI:** True 3D depth (Three.js PBR lighting, isometric exploded stacks, card dives, contact shadows) paired with `2×–4×` supersampled UI textures so text stays sharp down to mobile width.
@@ -31,6 +35,7 @@ saas-3d-studio/
 ├── templates/
 │   └── studio-stage.html            # Zero-build Three.js + 2× CanvasTexture SaaS showcase starter
 └── scripts/
+    ├── render_video.mjs             # Standalone HTML → MP4 renderer (Chrome/puppeteer-core + FFmpeg)
     ├── verify_video.py              # ffprobe + stereo/mono LUFS/TP + contact sheet + poster bake
     └── csv_to_variants.py           # A/B CSV validator & props/<id>.json generator
 ```
