@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Rendered outputs & scratch
+out/
+dist/
+renders/
+cache/
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+*.ogg
+*.jpg
+*.png
+!docs/*.png
+
+# Secrets & OS
+.env
+*.env
+.DS_Store
+Thumbs.db
