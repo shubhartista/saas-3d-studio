@@ -14,6 +14,8 @@ An AI agent skill for building, editing, sound-designing, verifying, and exporti
 
 See **[HOW_TO_USE.md](./HOW_TO_USE.md)** for full setup on Windows/macOS/Linux, install commands for **Antigravity, OpenAI Codex, Claude Code, Cursor, Gemini CLI, and web chats**, copy-paste prompts, and troubleshooting.
 
+See **[examples/README.md](./examples/README.md)** for a complete **1–5 worked example** (**Acme Flow** — Brief/Beat Sheet, A/B CSV + Props, Runnable 3D+UI Stage, QC Walkthrough, and Hybrid AI Prompt Pack).
+
 ## Structure
 
 ```text
