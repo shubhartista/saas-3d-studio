@@ -1,0 +1,26 @@
+name: New Template or Example
+description: Propose or contribute a 3D + UI video template, component, or worked example
+title: "[Template] "
+labels: ["enhancement", "good first issue"]
+body:
+  - type: input
+    id: aspect
+    attributes:
+      label: Aspect ratio(s)
+      placeholder: "e.g. 9:16, 16:9, 4:5, 1:1"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What should this template showcase?
+      placeholder: Describe the SaaS UI beat, 3D move, and transition.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Quality & License Rules
+      options:
+        - label: Deterministic `renderAt(t)` with seeded randomness only
+        - label: Only CC0 / MIT / original assets (no copyrighted media or PII)

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Check JS syntax (render_video.mjs)
+        run: node --check scripts/render_video.mjs
+
+      - name: Check Python syntax
+        run: python -m py_compile scripts/verify_video.py scripts/csv_to_variants.py
+
+      - name: Test csv_to_variants.py (valid single-var CSV)
+        run: python scripts/csv_to_variants.py examples/acme-flow/variants.csv /tmp/props_valid --check-single-var hook
+
+      - name: Test csv_to_variants.py (rejects confounded CSV)
+        run: |
+          printf "id,hook,benefit,proof,cta\nv1,Hook A,Ben A,P1,C1\nv2,Hook B,Ben B,P1,C1\n" > /tmp/bad.csv
+          if python scripts/csv_to_variants.py /tmp/bad.csv /tmp/props_bad --check-single-var hook; then
+            echo "ERROR: expected confounded CSV to fail"
+            exit 1
+          fi
+          echo "OK: confounded CSV rejected"
+
+      - name: Test verify_video.py on synthetic MP4
+        run: |
+          ffmpeg -y -v error -f lavfi -i testsrc=duration=2:size=640x360:rate=30 -f lavfi -i "sine=frequency=440:duration=2" -af "volume=0.2" -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest /tmp/ci_test.mp4
+          python scripts/verify_video.py /tmp/ci_test.mp4 --out-dir /tmp/ci_qc --target-lufs -14 --bake-poster
+          test -f /tmp/ci_qc/qc_report.json
+          test -f /tmp/ci_qc/sheet.jpg
+          test -f /tmp/ci_qc/poster.jpg
+
+      - name: Test verify_video.py on bundled Acme Flow demo
+        run: |
+          python scripts/verify_video.py examples/acme-flow/demo-16x9.mp4 --out-dir /tmp/acme_qc --target-lufs -20 --max-peak -1.5
+          test -f /tmp/acme_qc/qc_report.json
