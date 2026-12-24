@@ -10,11 +10,16 @@ An AI agent skill for building, editing, sound-designing, verifying, and exporti
 - **Conversion & A/B Ready:** Hook→CTA arcs, 7 tone presets, validated CSV → JSON variant testing (`scripts/csv_to_variants.py`), and multi-aspect safe zones (`16:9`, `9:16`, `4:5`, `1:1`).
 - **Measured Sound & QA:** Beat-grid alignment against kicks, real licensed SFX, AAC offset compensation, `-14` / `-16 LUFS` targets, and automated MP4 verification (`scripts/verify_video.py`).
 
+## Quick Start & Full Guide
+
+See **[HOW_TO_USE.md](./HOW_TO_USE.md)** for full setup on Windows/macOS/Linux, install commands for **Antigravity, OpenAI Codex, Claude Code, Cursor, Gemini CLI, and web chats**, copy-paste prompts, and troubleshooting.
+
 ## Structure
 
 ```text
 saas-3d-studio/
 ├── SKILL.md                         # Master 7-stage orchestrator & track selector
+├── HOW_TO_USE.md                    # Complete step-by-step guide & copy-paste prompts
 ├── references/
 │   ├── architecture-3d-ui.md        # Three.js, GL3D, Isometric 2.5D, crisp UI rasterization
 │   ├── motion-and-editing.md        # Camera grammar, 9 causal transitions, kinetic type, easing
@@ -30,10 +35,12 @@ saas-3d-studio/
 
 ## Installation
 
-Copy or clone this folder into your agent's skills directory:
+Copy or clone this folder into your AI tool's skills directory:
 
-- **Global (Antigravity / Gemini CLI):** `~/.gemini/config/skills/saas-3d-studio/`
-- **Workspace-local:** `.agents/skills/saas-3d-studio/`
+- **Antigravity / Gemini CLI:** `~/.gemini/config/skills/saas-3d-studio/`
+- **OpenAI Codex CLI:** `~/.codex/skills/saas-3d-studio/`
+- **Claude Code:** `~/.claude/skills/saas-3d-studio/`
+- **Cursor / Workspace-local:** `.agents/skills/saas-3d-studio/`
 
 ## Quick Usage
 
